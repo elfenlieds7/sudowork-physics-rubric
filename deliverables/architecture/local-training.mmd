@@ -1,48 +1,48 @@
 %% Generated from local-training.data.json; edit the JSON source.
 flowchart TB
     actor["前沿模型（教师）"]
-    owner["用户（持钥人）"]
-      keys["M10 · 用户授权与密钥释放
+    owner["用户本人（可信终端）"]
+      keys["M10 · 个人密钥与放钥策略
 证明 · 放钥 · 拒绝
-待实测"]
-    subgraph LAN["用户授权的执行环境"]
-      control["M1 · 受控入口与作业管理
+本人授权"]
+    subgraph LAN["每位用户独立授权的计算环境"]
+      control["M1 · 教学请求入口
 FastAPI · Pydantic
 run_experiment
-待集成"]
-      data["M2 · 真实数据与版本
+教学与授权"]
+      data["M2 · 个人数据与版本
 describe_dataset
-接口待做"]
-      prepare["M3 · 整理与特征处理
+个人数据"]
+      prepare["M3 · 训练数据整理
 pandas · Datasets
 prepare_dataset
-待领域适配"]
-      split["M4 · 数据划分
+数据准备"]
+      split["M4 · 训练与验收集划分
 scikit-learn
 create_split
-规则待落实"]
-      train["M5 · 模型训练
+独立验收样本"]
+      train["M5 · 专属模型训练
 PyTorch · PEFT
 单次前向 · 决策层＋LoRA
-待适配与实测"]
-      reward["M6 · 本地奖励与决策优化
+个人参数更新"]
+      reward["M6 · 训练反馈与评分
 PyTorch
-领域奖励 · RLCD 式目标
-待定义与验证"]
-      evaluate["M7 · 评测与诊断
+个人反馈与业务规则
+奖励计算"]
+      evaluate["M7 · 效果评测
 scikit-learn
 get_diagnostics
-口径待固定"]
-      record["M8 · 实验记录与本地产物
+效果与诊断"]
+      record["M8 · 模型版本与备份
 MLflow
 compare_runs
-待集成"]
-      output["M9 · 结果出口与信息边界
+加密保存"]
+      output["M9 · 结果与反馈出口
 核准字段 · 结构化证据
-规则与实现待补"]
-      serve["M11 · 用户私有推理
+按接收方交付"]
+      serve["M11 · 个人决策推理
 私有输入 → 决策
-待实测"]
+私有输入与结果"]
     end
     actor -->|"练习与实验请求"| control
     control -->|"注册配方执行"| prepare

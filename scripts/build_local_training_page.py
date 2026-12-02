@@ -94,18 +94,14 @@ def module_panels(data, modules):
         parts = [f'<section id="panel-{key}" class="module-panel" data-module-panel="{key}" '
                  f'data-node-id="architecture/module/{key}"{hidden}>',
                  f'<span class="module-code">{escape(module["code"])}</span><h3>{escape(module["title"])}</h3>',
-                 f'<span class="module-status">{escape(module["status"])}</span>',
                  f'<p class="purpose">{escape(module["purpose"])}</p>']
         if module['reuse']:
-            parts.append('<h4>可以复用</h4><ul>')
-            parts.extend('<li>' + source_link(data['references'][item['ref']]) + '：' + escape(item['text']) + '</li>' for item in module['reuse'])
-            parts.append('</ul>')
-        else:
-            parts.append('<p class="module-note">本模块按已约定的职责补齐；目前没有确认可直接替代整个模块的现成组件。</p>')
-        parts.extend(['<h4>需要补齐或验证</h4>', list_items(module['requirements'])])
+            links = ' · '.join(source_link(data['references'][item['ref']]) for item in module['reuse'])
+            parts.append('<h4>组件参考</h4><div class="source-links">' + links + '</div>')
+        parts.extend(['<h4>数据处理与权限</h4>', list_items(module['requirements'])])
         owned = [api for api in data['interfaces'] if api['owner'] == key]
         if owned:
-            parts.append('<h4>本模块接口 · 拟定职责，尚未部署</h4>')
+            parts.append('<h4>接口设计</h4>')
             for api in owned:
                 parts.append(f'<details class="api-card" data-api="{api["id"]}" open>'
                              f'<summary><code>{escape(api["id"])}</code></summary><dl>'
@@ -116,7 +112,6 @@ def module_panels(data, modules):
             parts.append('<h4>相关接口 · 点击查看负责模块的定义</h4><div class="api-references">')
             parts.extend(module_button(modules[api['owner']], api['id']) for api in related)
             parts.append('</div>')
-        parts.extend('<p class="module-note">' + escape(note) + '</p>' for note in module['notes'])
         if module['sources']:
             parts.append('<h4>公开依据</h4><div class="source-links">')
             parts.extend(source_link(data['references'][ref]) for ref in module['sources'])
@@ -142,6 +137,7 @@ def privacy_sections(data, modules):
     benchmarks = ''.join(f'<article class="phase"><h3>{escape(item["title"])}</h3>'
                          f'<p>{escape(item["text"])}</p></article>' for item in data['benchmarks'])
     return {'BOUNDARIES': ''.join(boundaries), 'ROUTES': ''.join(routes),
+            'DEPLOYMENT_SCOPE': escape(data['deployment_scope']),
             'BENCHMARKS': benchmarks, 'BENCHMARK_STATUS': escape(data['benchmark_status'])}
 
 
@@ -194,7 +190,7 @@ async def build(args):
                       f'<p>{escape(phase["text"])}</p><div>{buttons}</div></article>')
     document = data['document']
     replacements = {'TITLE': document['title'], 'VERSION': document['version'], 'UPDATED': document['updated'],
-                    'LEAD': document['lead'], 'STATUS': document['status'], 'EVIDENCE_DATE': document['evidence_reviewed'],
+                    'LEAD': document['lead'], 'STATUS': document['status'],
                     'INITIAL_MODULE': document['initial_module']}
     replacements = {key: escape(value) for key, value in replacements.items()}
     replacements.update({'DIAGRAM': interactive_svg(svg, modules, document['initial_module']),
