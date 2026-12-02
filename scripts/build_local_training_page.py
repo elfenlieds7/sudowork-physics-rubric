@@ -21,7 +21,7 @@ def read_model():
     for module in modules.values():
         if not re.fullmatch(r'[a-z_]+', module['id']):
             raise ValueError('Unsafe module ID')
-        if any(ref not in data['references'] for ref in module['sources'] + [item['ref'] for item in module['reuse']]):
+        if any(ref not in data['references'] for ref in module['sources']):
             raise ValueError('Unknown component/source reference: ' + module['id'])
     seen = set()
     for api in data['interfaces']:
@@ -58,12 +58,7 @@ def graph_source(data):
              f'    actor["{data["document"]["actor"]}"]', f'    owner["{data["document"]["owner"]}"]']
     # The owner-controlled key authority is outside the compute host.
     def node_line(module):
-        libraries = list(dict.fromkeys(data['references'][item['ref']]['label'] for item in module['reuse']))
-        owned = [api['id'] for api in data['interfaces'] if api['owner'] == module['id']]
-        label = [f'{module["code"]} · {module["title"]}']
-        if libraries:
-            label.append(' · '.join(libraries))
-        label.append(' / '.join(owned) if owned else module['diagram_note'])
+        label = [f'{module["code"]} · {module["title"]}', module['diagram_note']]
         label.append(module['short_status'])
         text = '\n'.join(label).replace('"', '&quot;')
         return f'      {module["id"]}["{text}"]'
@@ -95,22 +90,19 @@ def module_panels(data, modules):
                  f'data-node-id="architecture/module/{key}"{hidden}>',
                  f'<span class="module-code">{escape(module["code"])}</span><h3>{escape(module["title"])}</h3>',
                  f'<p class="purpose">{escape(module["purpose"])}</p>']
-        if module['reuse']:
-            links = ' · '.join(source_link(data['references'][item['ref']]) for item in module['reuse'])
-            parts.append('<h4>组件参考</h4><div class="source-links">' + links + '</div>')
         parts.extend(['<h4>数据处理与权限</h4>', list_items(module['requirements'])])
         owned = [api for api in data['interfaces'] if api['owner'] == key]
         if owned:
-            parts.append('<h4>接口设计</h4>')
+            parts.append('<h4>参考实现中的接口</h4>')
             for api in owned:
                 parts.append(f'<details class="api-card" data-api="{api["id"]}" open>'
-                             f'<summary><code>{escape(api["id"])}</code></summary><dl>'
+                             f'<summary>{escape(api["title"])}</summary><dl>'
                              f'<dt>输入</dt><dd>{escape(api["input"])}</dd>'
                              f'<dt>返回证据</dt><dd>{escape(api["output"])}</dd></dl></details>')
         related = [api for api in data['interfaces'] if key in api['related']]
         if related:
             parts.append('<h4>相关接口 · 点击查看负责模块的定义</h4><div class="api-references">')
-            parts.extend(module_button(modules[api['owner']], api['id']) for api in related)
+            parts.extend(module_button(modules[api['owner']], api['title']) for api in related)
             parts.append('</div>')
         if module['sources']:
             parts.append('<h4>公开依据</h4><div class="source-links">')
@@ -159,7 +151,7 @@ def interactive_svg(svg, modules, initial):
         if key == initial:
             attributes = attributes[:classes.start(1)] + classes[1] + ' is-selected' + attributes[classes.end(1):]
         extra = {'data-module': key, 'tabindex': '0', 'role': 'button', 'aria-controls': 'panel-' + key,
-                 'aria-label': modules[key]['code'] + ' ' + modules[key]['title'] + '，查看组件与接口详情',
+                 'aria-label': modules[key]['code'] + ' ' + modules[key]['title'] + '，查看数据处理与权限',
                  'aria-pressed': str(key == initial).lower()}
         return '<g' + attributes + ''.join(f' {attr}="{escape(value, quote=True)}"' for attr, value in extra.items()) + '>'
     result = re.sub(r'<g\b(?P<attributes>[^>]*)>', annotate, svg)

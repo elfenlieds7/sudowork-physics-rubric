@@ -7,35 +7,28 @@ flowchart TB
 本人授权"]
     subgraph LAN["每位用户独立授权的计算环境"]
       control["M1 · 教学请求入口
-FastAPI · Pydantic
-run_experiment
+只接收核准的教学请求
 教学与授权"]
       data["M2 · 个人数据与版本
-describe_dataset
+登记来源与可见范围
 个人数据"]
       prepare["M3 · 训练数据整理
-pandas · Datasets
-prepare_dataset
+校验格式、单位和缺失值
 数据准备"]
       split["M4 · 训练与验收集划分
-scikit-learn
-create_split
+按组和时间保留验收样本
 独立验收样本"]
       train["M5 · 专属模型训练
-PyTorch · PEFT
-单次前向 · 决策层＋LoRA
+更新决策层和专属参数
 个人参数更新"]
       reward["M6 · 训练反馈与评分
-PyTorch
 个人反馈与业务规则
 奖励计算"]
       evaluate["M7 · 效果评测
-scikit-learn
-get_diagnostics
+误差 · 校准 · 奖励分项
 效果与诊断"]
       record["M8 · 模型版本与备份
-MLflow
-compare_runs
+加密保存与授权恢复
 加密保存"]
       output["M9 · 结果与反馈出口
 核准字段 · 结构化证据
