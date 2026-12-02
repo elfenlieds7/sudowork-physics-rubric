@@ -1,7 +1,11 @@
 %% Generated from local-training.data.json; edit the JSON source.
 flowchart TB
-    actor["研发 AI／研究人员"]
-    subgraph LAN["本地可信环境 · DGX Spark 等算力"]
+    actor["前沿模型（教师）"]
+    owner["用户（持钥人）"]
+      keys["M10 · 用户授权与密钥释放
+证明 · 放钥 · 拒绝
+待实测"]
+    subgraph LAN["用户授权的执行环境"]
       control["M1 · 受控入口与作业管理
 FastAPI · Pydantic
 run_experiment
@@ -36,8 +40,11 @@ compare_runs
       output["M9 · 结果出口与信息边界
 核准字段 · 结构化证据
 规则与实现待补"]
+      serve["M11 · 用户私有推理
+私有输入 → 决策
+待实测"]
     end
-    actor -->|"配方 · 版本 · 预算"| control
+    actor -->|"练习与实验请求"| control
     control -->|"注册配方执行"| prepare
     data -->|"本地真实数据"| prepare
     prepare --> split
@@ -47,8 +54,15 @@ compare_runs
     train -->|"检查点"| record
     evaluate -->|"指标与证据"| record
     record --> output
-    output -->|"核准元数据与诊断"| actor
+    output -->|"获准的汇总反馈"| actor
+    owner -->|"授权与密钥策略"| keys
+    keys -->|"有条件解密"| data
+    keys -->|"产物加密"| record
+    output -->|"私有结果"| owner
+    owner -->|"私有请求"| serve
+    record -->|"获准上线的模型"| serve
+    serve -->|"按用户交付"| output
     classDef compute fill:#e6f0eb,stroke:#33715a,color:#183c2c
     classDef private fill:#f7eddb,stroke:#ac8745,color:#654a1c
     class control,prepare,split,train,reward,evaluate,output compute
-    class data,record private
+    class data,record,keys,serve private

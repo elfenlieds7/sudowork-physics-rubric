@@ -17,7 +17,7 @@ def read_model():
     modules = {module['id']: module for module in data['modules']}
     if len(modules) != len(data['modules']) or data['document']['initial_module'] not in modules:
         raise ValueError('Module IDs must be unique and include the initial selection')
-    endpoints = set(modules) | {'actor'}
+    endpoints = set(modules) | {'actor','owner'}
     for module in modules.values():
         if not re.fullmatch(r'[a-z_]+', module['id']):
             raise ValueError('Unsafe module ID')
@@ -32,6 +32,12 @@ def read_model():
         raise ValueError('Graph edge references an unknown module')
     if any(ref not in modules for phase in data['phases'] for ref in phase['modules']):
         raise ValueError('Implementation phase references an unknown module')
+    for boundary in data['boundaries']:
+        if any(key not in modules for key in boundary['modules']):
+            raise ValueError('Unknown module in privacy overview')
+    for route in data['routes']:
+        if any(key not in data['references'] for key in route['sources']):
+            raise ValueError('Unknown source in deployment route')
     return data, modules
 
 
@@ -49,8 +55,9 @@ def source_link(ref):
 
 def graph_source(data):
     lines = ['%% Generated from local-training.data.json; edit the JSON source.', 'flowchart TB',
-             '    actor["研发 AI／研究人员"]', '    subgraph LAN["本地可信环境 · DGX Spark 等算力"]']
-    for module in data['modules']:
+             f'    actor["{data["document"]["actor"]}"]', f'    owner["{data["document"]["owner"]}"]']
+    # The owner-controlled key authority is outside the compute host.
+    def node_line(module):
         libraries = list(dict.fromkeys(data['references'][item['ref']]['label'] for item in module['reuse']))
         owned = [api['id'] for api in data['interfaces'] if api['owner'] == module['id']]
         label = [f'{module["code"]} · {module["title"]}']
@@ -59,7 +66,10 @@ def graph_source(data):
         label.append(' / '.join(owned) if owned else module['diagram_note'])
         label.append(module['short_status'])
         text = '\n'.join(label).replace('"', '&quot;')
-        lines.append(f'      {module["id"]}["{text}"]')
+        return f'      {module["id"]}["{text}"]'
+    lines.extend(node_line(m) for m in data['modules'] if m['id'] == 'keys')
+    lines.append(f'    subgraph LAN["{data["document"]["execution"]}"]')
+    lines.extend(node_line(m) for m in data['modules'] if m['id'] != 'keys')
     lines.append('    end')
     for edge in data['edges']:
         arrow = '<-->' if edge.get('bidirectional') else '-->'
@@ -114,6 +124,25 @@ def module_panels(data, modules):
         parts.append('</section>')
         panels.append(''.join(parts))
     return '\n'.join(panels)
+
+
+def privacy_sections(data, modules):
+    boundaries = []
+    for item in data['boundaries']:
+        buttons = ''.join(module_button(modules[key]) for key in item['modules'])
+        boundaries.append(f'<article class="boundary"><h3>{escape(item["title"])}</h3>'
+                          f'<p class="flow">{escape(item["flow"])}</p><p>{escape(item["body"])}</p>'
+                          f'<div>{buttons}</div></article>')
+    routes = []
+    for item in data['routes']:
+        links = ' · '.join(source_link(data['references'][key]) for key in item['sources'])
+        routes.append(f'<article class="route"><h3>{escape(item["title"])}</h3>'
+                      f'<p class="state">{escape(item["state"])}</p><p>{escape(item["body"])}</p>'
+                      f'<p class="evidence">{escape(item["evidence"])}</p><small>{links}</small></article>')
+    benchmarks = ''.join(f'<article class="phase"><h3>{escape(item["title"])}</h3>'
+                         f'<p>{escape(item["text"])}</p></article>' for item in data['benchmarks'])
+    return {'BOUNDARIES': ''.join(boundaries), 'ROUTES': ''.join(routes),
+            'BENCHMARKS': benchmarks, 'BENCHMARK_STATUS': escape(data['benchmark_status'])}
 
 
 def interactive_svg(svg, modules, initial):
@@ -172,6 +201,7 @@ async def build(args):
                          'MODULE_INDEX': ''.join(module_button(m, index=True, selected=m['id'] == document['initial_module']) for m in data['modules']),
                          'MODULE_OPTIONS': ''.join(f'<option value="{m["id"]}">{escape(m["code"] + " · " + m["short_title"])}</option>' for m in data['modules']),
                          'MODULE_PANELS': module_panels(data, modules), 'PHASES': ''.join(phases)})
+    replacements.update(privacy_sections(data, modules))
     for key, value in replacements.items():
         token = '__' + key + '__'
         if token not in template:
