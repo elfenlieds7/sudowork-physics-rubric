@@ -38,6 +38,8 @@ def read_model():
     for route in data['routes']:
         if any(key not in data['references'] for key in route['sources']):
             raise ValueError('Unknown source in deployment route')
+    if data['routing']['reference'] not in data['references']:
+        raise ValueError('Unknown evidence for the routing comparison')
     return data, modules
 
 
@@ -133,6 +135,39 @@ def privacy_sections(data, modules):
             'BENCHMARKS': benchmarks, 'BENCHMARK_STATUS': escape(data['benchmark_status'])}
 
 
+def decision_sections(data):
+    route = data['routing']
+    learn = data['learning']
+
+    def rows(items):
+        return '<dl class="facts">' + ''.join(
+            f'<div><dt>{escape(label)}</dt><dd>{escape(text)}</dd></div>'
+            for label, text in items) + '</dl>'
+
+    flow = ''.join(f'<li>{escape(item)}</li>' for item in route['steps'])
+    choices = ''.join(
+        f'<article><span>{escape(item["tag"])}</span><h3>{escape(item["title"])}</h3>'
+        f'<p class="sample">{escape(item["example"])}</p><p>{escape(item["body"])}</p></article>'
+        for item in route['choices'])
+    steps = ''.join(
+        f'<li><h3><span>{i:02d}</span>{escape(title)}</h3><p>{escape(text)}</p></li>'
+        for i, (title, text) in enumerate(learn['steps'], 1))
+    return {
+        'ROUTING': (
+            f'<h2>{escape(route["title"])}</h2><p class="intro">{escape(route["intro"])}</p>'
+            f'<ol class="local-flow">{flow}</ol><div class="choices">{choices}</div>'
+            f'<div class="walkthrough"><h3>{escape(route["example_title"])}</h3>'
+            f'{rows(route["example"])}<p>{escape(route["caution"])}</p></div>'
+            f'<details class="design-notes"><summary>{escape(route["details_title"])}</summary>'
+            f'{rows(route["details"])}{source_link(data["references"][route["reference"]])}</details>'),
+        'LEARNING': (
+            f'<h2>{escape(learn["title"])}</h2><p class="intro">{escape(learn["intro"])}</p>'
+            f'<ol class="lesson-steps">{steps}</ol><aside class="software-scope">'
+            f'<h3>{escape(learn["example_title"])}</h3><p>{escape(learn["example"])}</p></aside>'
+            f'<p class="status-note">{escape(learn["note"])}</p>'),
+    }
+
+
 def interactive_svg(svg, modules, initial):
     found = set()
     # Preserve Mermaid's foreignObject HTML. XML reserialization would prefix
@@ -172,7 +207,7 @@ async def build(args):
         page = await browser.new_page()
         await page.goto('about:blank')
         await page.add_script_tag(path=str(args.mermaid_js.resolve()))
-        await page.evaluate('''() => mermaid.initialize({startOnLoad:false,securityLevel:'strict',theme:'base',fontFamily:'PingFang SC,Microsoft YaHei,sans-serif',themeVariables:{fontSize:'17px',primaryColor:'#f0f3ee',primaryBorderColor:'#688574',primaryTextColor:'#21372f',lineColor:'#71877b',clusterBkg:'#fafbf8',clusterBorder:'#c3cfc2',edgeLabelBackground:'#ffffff'},flowchart:{htmlLabels:false,curve:'basis',nodeSpacing:24,rankSpacing:34}})''')
+        await page.evaluate('''() => mermaid.initialize({startOnLoad:false,securityLevel:'strict',theme:'base',fontFamily:'PingFang SC,Microsoft YaHei,sans-serif',themeVariables:{fontSize:'17px',primaryColor:'#f0f3ee',primaryBorderColor:'#688574',primaryTextColor:'#21372f',lineColor:'#71877b',clusterBkg:'#fafbf8',clusterBorder:'#c3cfc2',edgeLabelBackground:'#ffffff'},flowchart:{htmlLabels:false,curve:'basis',wrappingWidth:280,nodeSpacing:32,rankSpacing:44}})''')
         svg = await page.evaluate('''async source => (await mermaid.render('local-training-diagram', source)).svg''', source)
         await browser.close()
     phases = []
@@ -190,6 +225,7 @@ async def build(args):
                          'MODULE_OPTIONS': ''.join(f'<option value="{m["id"]}">{escape(m["code"] + " · " + m["short_title"])}</option>' for m in data['modules']),
                          'MODULE_PANELS': module_panels(data, modules), 'PHASES': ''.join(phases)})
     replacements.update(privacy_sections(data, modules))
+    replacements.update(decision_sections(data))
     for key, value in replacements.items():
         token = '__' + key + '__'
         if token not in template:

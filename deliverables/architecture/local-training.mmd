@@ -1,6 +1,6 @@
 %% Generated from local-training.data.json; edit the JSON source.
 flowchart TB
-    actor["前沿模型（教师）"]
+    actor["外部老师模型（SOTA）"]
     owner["用户本人（可信终端）"]
       keys["M10 · 个人密钥与放钥策略
 证明 · 放钥 · 拒绝
@@ -33,29 +33,42 @@ flowchart TB
       output["M9 · 结果与反馈出口
 核准字段 · 结构化证据
 按接收方交付"]
-      serve["M11 · 个人决策推理
-私有输入 → 决策
-私有输入与结果"]
+      serve["M11 · 本地决策推理
+原话与状态 → 候选计划
+9B 直接处理"]
+      egress["M12 · 外部协作与隐私检查
+最小描述与临时代号
+按需启用 · 设计中"]
+      execute["M13 · 本地计划校验与执行
+验证计划 → 执行 → 读回
+本地掌握控制权"]
     end
-    actor -->|"练习与实验请求"| control
-    control -->|"注册配方执行"| prepare
-    data -->|"本地真实数据"| prepare
-    prepare --> split
-    split --> train
+    actor -->|"离线教学"| control
+    control -->|"合成练习"| prepare
+    data -->|"本地真实数据"| split
+    split -->|"训练组"| prepare
+    split -->|"封存考题"| evaluate
+    prepare -->|"核验后的样本"| train
     train <-->|"本地奖励与约束"| reward
     train --> evaluate
     train -->|"检查点"| record
-    evaluate -->|"指标与证据"| record
+    evaluate -->|"评测"| record
     record --> output
-    output -->|"获准的汇总反馈"| actor
+    output -->|"批准的教学摘要"| egress
     owner -->|"授权与密钥策略"| keys
     keys -->|"有条件解密"| data
-    keys -->|"产物加密"| record
+    keys --> record
     output -->|"私有结果"| owner
-    owner -->|"私有请求"| serve
+    owner -->|"原话与本地状态"| serve
     record -->|"获准上线的模型"| serve
-    serve -->|"按用户交付"| output
+    serve -->|"本地候选计划"| execute
+    serve -->|"按需申请协助"| egress
+    egress -->|"核准的抽象任务"| actor
+    actor -->|"代号计划"| egress
+    egress -->|"本地还原的提案"| execute
+    execute -->|"执行结果"| output
+    execute -->|"经核实且获准的案例"| data
     classDef compute fill:#e6f0eb,stroke:#33715a,color:#183c2c
     classDef private fill:#f7eddb,stroke:#ac8745,color:#654a1c
     class control,prepare,split,train,reward,evaluate,output compute
-    class data,record,keys,serve private
+    class data,record,keys,serve,egress,execute private
