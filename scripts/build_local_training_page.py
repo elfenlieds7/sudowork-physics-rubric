@@ -14,6 +14,8 @@ BASE = ROOT / 'deliverables/architecture'
 
 def read_model():
     data = json.loads((BASE / 'local-training.data.json').read_text(encoding='utf-8'))
+    if data['schema_version'] != 2 or len(data['routing']['choices']) != 3:
+        raise ValueError('Expected schema 2 with three privacy routes')
     modules = {module['id']: module for module in data['modules']}
     if len(modules) != len(data['modules']) or data['document']['initial_module'] not in modules:
         raise ValueError('Module IDs must be unique and include the initial selection')
@@ -38,7 +40,7 @@ def read_model():
     for route in data['routes']:
         if any(key not in data['references'] for key in route['sources']):
             raise ValueError('Unknown source in deployment route')
-    if data['routing']['reference'] not in data['references']:
+    if data['evidence']['reference'] not in data['references']:
         raise ValueError('Unknown evidence for the routing comparison')
     return data, modules
 
@@ -132,40 +134,52 @@ def privacy_sections(data, modules):
                          f'<p>{escape(item["text"])}</p></article>' for item in data['benchmarks'])
     return {'BOUNDARIES': ''.join(boundaries), 'ROUTES': ''.join(routes),
             'DEPLOYMENT_SCOPE': escape(data['deployment_scope']),
-            'BENCHMARKS': benchmarks, 'BENCHMARK_STATUS': escape(data['benchmark_status'])}
+            'BENCHMARKS': benchmarks}
+
+
+def fact_rows(rows):
+    return '<dl class="facts">' + ''.join(
+        f'<div><dt>{escape(label)}</dt><dd>{escape(body)}</dd></div>'
+        for label, body in rows) + '</dl>'
 
 
 def decision_sections(data):
     route = data['routing']
     learn = data['learning']
-
-    def rows(items):
-        return '<dl class="facts">' + ''.join(
-            f'<div><dt>{escape(label)}</dt><dd>{escape(text)}</dd></div>'
-            for label, text in items) + '</dl>'
-
+    metric = data['measurements']
+    owners = data['implementation']
+    evidence = data['evidence']
     flow = ''.join(f'<li>{escape(item)}</li>' for item in route['steps'])
     choices = ''.join(
-        f'<article><span>{escape(item["tag"])}</span><h3>{escape(item["title"])}</h3>'
-        f'<p class="sample">{escape(item["example"])}</p><p>{escape(item["body"])}</p></article>'
-        for item in route['choices'])
-    steps = ''.join(
+        f'<article><h3>{escape(title)}</h3><p class="sample">{escape(example)}</p>'
+        f'<p>{escape(body)}</p></article>' for title, example, body in route['choices'])
+    lessons = ''.join(
         f'<li><h3><span>{i:02d}</span>{escape(title)}</h3><p>{escape(text)}</p></li>'
         for i, (title, text) in enumerate(learn['steps'], 1))
-    return {
+    sections = {
+        'METRIC': (
+            f'<p>{escape(metric["summary"])}</p>'
+            f'<details><summary>{escape(metric["title"])}</summary>'
+            f'{fact_rows(metric["rows"])}</details>'),
         'ROUTING': (
-            f'<h2>{escape(route["title"])}</h2><p class="intro">{escape(route["intro"])}</p>'
-            f'<ol class="local-flow">{flow}</ol><div class="choices">{choices}</div>'
-            f'<div class="walkthrough"><h3>{escape(route["example_title"])}</h3>'
-            f'{rows(route["example"])}<p>{escape(route["caution"])}</p></div>'
-            f'<details class="design-notes"><summary>{escape(route["details_title"])}</summary>'
-            f'{rows(route["details"])}{source_link(data["references"][route["reference"]])}</details>'),
+            f'<h2>{escape(route["title"])}</h2>'
+            f'<ol class="local-flow">{flow}</ol><div class="choices">{choices}</div>'),
         'LEARNING': (
             f'<h2>{escape(learn["title"])}</h2><p class="intro">{escape(learn["intro"])}</p>'
-            f'<ol class="lesson-steps">{steps}</ol><aside class="software-scope">'
-            f'<h3>{escape(learn["example_title"])}</h3><p>{escape(learn["example"])}</p></aside>'
-            f'<p class="status-note">{escape(learn["note"])}</p>'),
+            f'<ol class="lesson-steps">{lessons}</ol>'),
+        'EXAMPLE': (
+            f'<summary>{escape(route["example_title"])}</summary>'
+            f'{fact_rows(route["example"])}<p class="note">{escape(route["caution"])}</p>'),
+        'OWNERS': (
+            f'<summary>{escape(owners["title"])}</summary><p>{escape(owners["intro"])}</p>'
+            f'{fact_rows(owners["rows"])}<p class="note">{escape(owners["note"])}</p>'),
+        'EVIDENCE': (
+            f'<summary>{escape(evidence["title"])} <time>{escape(evidence["date"])}</time></summary>'
+            f'{fact_rows(evidence["rows"])}{source_link(data["references"][evidence["reference"]])}'),
+        'GRAPH_COUNTS': f'{len(data["modules"])} 个模块 · {len(data["interfaces"])} 份接口契约',
     }
+    sections.update({'LABEL_' + key.upper(): escape(value) for key, value in data['headings'].items()})
+    return sections
 
 
 def interactive_svg(svg, modules, initial):

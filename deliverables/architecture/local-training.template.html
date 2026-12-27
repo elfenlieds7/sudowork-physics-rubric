@@ -10,47 +10,105 @@
 .boundary-grid,.routes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}.boundary,.route{min-width:0;padding:18px 21px;background:white;border:1px solid var(--line);border-radius:8px}.boundary h3,.route h3{font-size:18px}.boundary .flow,.route .state{font-weight:600;color:var(--green);font-size:14px}.boundary p,.route p{font-size:14px}.route .evidence{border-left:2px solid #cfbe99;padding-left:12px;color:#59665f}.boundary div{margin-top:10px}.route small a{display:inline-block}.reading-section{padding-top:28px}.status-note{font-size:14px;color:var(--muted);max-width:1000px}.benchmark{margin-bottom:8px}@media(max-width:720px){.boundary-grid,.routes{grid-template-columns:1fr}.boundary,.route{padding:15px 17px}}@media print{.boundary,.route,.phase{break-inside:avoid}.boundary .module-ref{display:none}}
 .software-scope{margin-top:15px;padding:13px 18px;border-left:3px solid var(--green);background:var(--pale)}.software-scope h3{font-size:16px;margin:0}.software-scope p{font-size:14px;margin:5px 0 0}@media print{.software-scope{break-inside:avoid}}
 
-.contents{display:flex;flex-wrap:wrap;gap:6px 22px;padding-top:16px;font-size:14px}
-.contents a,.design-notes a{color:var(--green);text-underline-offset:4px}
-.decision{scroll-margin-top:12px;padding:30px 0 23px;border-bottom:1px solid var(--line)}
-.decision .intro{font-size:16px;max-width:1080px}
-.local-flow,.lesson-steps{list-style:none;margin:16px 0;padding:0}
-.local-flow{display:flex;align-items:center;background:#204e3c;color:white;border-radius:8px;padding:14px 18px}
-.local-flow li{position:relative;display:flex;align-items:center;justify-content:center;flex:1;font-weight:550;line-height:1.55;font-size:16px}
-.local-flow li:not(:last-child)::after{content:'→';font-size:20px;color:#b5d9bc;position:absolute;right:0}
-.choices,.lesson-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.choices article,.lesson-steps li,.walkthrough{background:white;border:1px solid var(--line);border-radius:8px;padding:18px 21px}
-.choices article>span,.lesson-steps h3 span{font-size:13px;font-weight:600;color:var(--green)}
-.choices article:last-child>span{color:var(--gold)}
-.decision h3{font-size:18px;line-height:1.5;margin:5px 0 9px}
-.decision p,.facts{font-size:15px;line-height:1.75}
-.decision p:last-child{margin-bottom:0}
-.choices .sample{color:var(--green);font-weight:550}
-.walkthrough{margin-top:14px}
-.walkthrough>p{padding-top:10px;border-top:1px solid var(--line);color:#4a5f51}
-.facts{margin:10px 0}
-.facts>div{display:grid;grid-template-columns:180px minmax(0,1fr);gap:15px;padding:6px 0}
-.facts dt{font-weight:600;color:var(--green)}
+/* The overview and all disclosures work without JavaScript. */
+main{max-width:1290px;padding:30px 42px}
+header{padding-bottom:0;border:0}
+.mast,.appendix-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.mast{font-size:13px;color:var(--muted);padding-bottom:12px;border-bottom:1px solid #c9d2c8}
+.mast .eyebrow{font-weight:650;font-size:13px;letter-spacing:.06em}
+h1{font-size:clamp(25px,3vw,36px);margin:17px 0 14px;text-wrap:balance}
+.metric{background:#1e4939;color:#fff;padding:16px 22px;border-radius:9px}
+.metric .lead{font-size:clamp(17px,1.55vw,22px);font-weight:600;line-height:1.5;margin:0}
+.metric-line{display:flex;flex-wrap:wrap;column-gap:22px;align-items:baseline;margin-top:5px}
+.metric-line>p{margin:0;color:#d3e6da;font-size:15px}
+.metric-line details{font-size:14px;flex:1;min-width:158px}
+.metric-line details[open]{flex-basis:100%;margin-top:8px}
+.metric-line summary{color:#ecdfb7;text-decoration:underline;text-underline-offset:4px}
+.metric-line .facts dt{color:#e4d7b2}
+.metric-line .facts>div{border-color:#48735e}
+summary{cursor:pointer}
+summary:focus-visible,button:focus-visible{outline:2px solid #b88b41;outline-offset:3px}
+.decision{padding:20px 0 0;scroll-margin-top:12px}
+.decision h2,.appendix-head h2{font-size:21px;line-height:1.5;margin:0 0 7px}
+.intro{margin:0 0 12px;font-size:15px}
+.local-flow,.lesson-steps{list-style:none;padding:0;margin:0}
+.local-flow{display:flex;gap:10px;flex-wrap:wrap;align-items:baseline;margin:0 0 11px;color:var(--green);font-size:15px}
+.local-flow li:not(:last-child)::after{content:'→';margin-left:10px;color:#8a9c8d}
+.choices,.lesson-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.choices article{padding:13px 16px;background:#fff;border-radius:7px;border:1px solid var(--line);border-top:3px solid #6a9682}
+.choices article:nth-child(2){border-top-color:#a48445}
+.choices article:nth-child(3){border-top-color:#89695f}
+.decision h3{font-size:17px;line-height:1.5;margin:0 0 5px}
+.choices .sample{color:var(--green);font-weight:550;margin:0 0 4px}
+.choices p,.lesson-steps p{margin:0;font-size:14.5px;line-height:1.7}
+.lesson-steps{background:var(--pale);padding:16px 0;border-radius:7px;gap:0}
+.lesson-steps li{padding:0 17px}
+.lesson-steps li+li{border-left:1px solid #c9dacd}
+.lesson-steps span{font-size:13px;color:var(--green);margin-right:8px;font-variant-numeric:tabular-nums}
+.appendix-head{margin:21px 0 8px}
+.appendix-head h2{margin:0}
+.appendix-head button{font-size:14px;padding:2px 10px;background:transparent;border:1px solid #bbcbbf;border-radius:5px;color:var(--green)}
+.appendix{border-top:1px solid #cbd4ca;scroll-margin-top:15px;font-size:15px}
+.appendix>summary{display:flex;align-items:center;gap:12px;padding:12px 3px;font-weight:600;font-size:16px;list-style:none}
+.appendix>summary::-webkit-details-marker{display:none}
+.appendix>summary::after{content:'＋';margin-left:auto;color:var(--green);font-size:20px;line-height:1}
+.appendix>summary:hover{color:var(--green);background:#ecf0e9}
+.appendix[open]{padding-bottom:18px}
+.appendix[open]>summary::after{content:'−'}
+.appendix>summary time,.appendix>summary small{color:var(--muted);font-size:13px;font-weight:400}
+.facts{margin:6px 0 10px;font-size:15px}
+.facts>div{display:grid;grid-template-columns:192px minmax(0,1fr);gap:14px;border-top:1px solid var(--line);padding:9px 0}
+.facts dt{font-weight:600;color:var(--green);overflow-wrap:anywhere}
 .facts dd{margin:0}
-.design-notes{margin-top:14px;background:var(--pale);padding:12px 20px;font-size:14px;border-radius:6px}
-.design-notes summary{cursor:pointer;color:var(--green);font-weight:600;font-size:16px}
-.lesson-steps h3 span{display:inline-block;margin-right:10px;font-variant-numeric:tabular-nums}
-.lesson-steps li{padding-top:12px}
-@media(max-width:960px){.choices{grid-template-columns:1fr}.lesson-steps{grid-template-columns:repeat(2,minmax(0,1fr))}.local-flow li{font-size:14px}.local-flow li:not(:last-child)::after{right:-5px}}
-@media(max-width:720px){.local-flow{display:block}.local-flow li{justify-content:start;font-size:16px}.local-flow li:not(:last-child)::after{content:none}.local-flow li+li{margin-top:6px}.local-flow li::before{content:'↓';color:#b5d9bc;margin-right:12px}.local-flow li:first-child::before{content:'●';font-size:10px;margin-left:2px;margin-right:15px}.lesson-steps,.facts>div{grid-template-columns:1fr}.facts>div{gap:2px}.choices article,.lesson-steps li,.walkthrough,.design-notes{padding:14px 16px}.contents{gap:6px 15px}}
-@media print{.contents{display:none}.local-flow{color:var(--ink);background:var(--pale)}.local-flow li:not(:last-child)::after{color:var(--green)}.choices article,.lesson-steps li,.walkthrough,.facts>div{break-inside:avoid}.design-notes::details-content{display:block;content-visibility:visible}}
+.note{padding:10px 15px;border-left:3px solid var(--green);background:var(--pale)}
+#deployments,.subheading{margin-top:18px;font-size:17px}
+.section-head p{margin-top:0}
+footer{border-top:1px solid var(--line)}
+@media(max-width:1100px){main{padding:24px}}
+@media(max-width:840px){
+  .choices,.lesson-steps{grid-template-columns:1fr;gap:9px}
+  .lesson-steps li+li{border:0;border-top:1px solid #c9dacd;padding-top:8px}
+  .lesson-steps{padding:13px 16px}.lesson-steps li{padding:0}
+  .metric-line{display:block}.metric-line summary{margin-top:6px}
+  .appendix>summary{flex-wrap:wrap;gap:2px 10px}
+  .appendix>summary small,.appendix>summary time{order:3;width:100%}
+}
+@media(max-width:650px){
+  main{padding:16px}.mast{gap:3px;font-size:12px}.mast .eyebrow{font-size:12px}
+  .metric{padding:13px 15px}.metric-line>p{font-size:14px}.local-flow{gap:4px;font-size:13px}
+  .local-flow li:not(:last-child)::after{margin-left:4px}
+  .facts>div{grid-template-columns:1fr;gap:1px}.choices article{padding:12px 14px}
+  .appendix>summary{font-size:15px}.appendix-head button{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{
+  .appendix-head button{display:none}.appendix::details-content,.metric details::details-content{display:block;content-visibility:visible}
+  .metric,.metric .facts dt,.metric-line>p,.metric summary{background:white;color:var(--ink)}
+  .facts>div,.choices article,.lesson-steps li{break-inside:avoid}
+  main{max-width:none;padding:10px}
+}
 </style></head><body><main id="local-training-architecture">
-<header data-node-id="architecture/overview"><div class="eyebrow">数牍科技 · 解决方案</div><h1>__TITLE__</h1><p class="lead">__LEAD__</p><div class="badges"><span class="badge">v__VERSION__ · __UPDATED__</span><span class="badge">__STATUS__</span></div></header>
-<nav class="contents" aria-label="方案目录"><a href="#routing">三级隐私策略</a><a href="#learning">持续学习</a><a href="#privacy">数据权限</a><a href="#deployments">部署方式</a><a href="#measurements">验收方法</a><a href="#architecture">交互架构图</a></nav>
+<header data-node-id="architecture/overview">
+<div class="mast"><span class="eyebrow">数牍科技 · __STATUS__</span><span>v__VERSION__ · __UPDATED__</span></div>
+<h1>__TITLE__</h1>
+<div id="measurements" class="metric" data-node-id="architecture/measurements"><p class="lead">__LEAD__</p><div class="metric-line">__METRIC__</div></div>
+</header>
 <section id="routing" class="decision" data-node-id="architecture/routing">__ROUTING__</section>
 <section id="learning" class="decision" data-node-id="architecture/learning">__LEARNING__</section>
-<section class="reading-section" id="privacy" data-node-id="architecture/privacy"><h2>谁能看到什么</h2><div class="boundary-grid">__BOUNDARIES__</div></section>
-<section class="reading-section" id="deployments" data-node-id="architecture/deployments"><h2>按设备管理权限选择部署方式</h2><div class="routes">__ROUTES__</div><aside class="software-scope"><h3>共享 Spark 可以承担哪些计算？</h3><p>__DEPLOYMENT_SCOPE__</p></aside></section>
-<section id="next" class="phase-section" data-node-id="architecture/phases"><h2>个人模型的使用流程</h2><div class="phases">__PHASES__</div></section>
-<section class="reading-section benchmark" id="measurements" data-node-id="architecture/measurements"><h2>客户如何验收</h2><div class="phases">__BENCHMARKS__</div><p class="status-note">__BENCHMARK_STATUS__</p></section>
-<section id="architecture" class="architecture-section" data-node-id="architecture/diagram"><div class="section-head"><div><h2>训练、推理和密钥怎样连接</h2><p>下图的“本地”指用户授权的执行边界，可位于自有设备或通过证明的托管实例。点选模块可查看数据流向与权限。<span class="mobile-hint">图可横向滑动，详情显示在图下方。</span></p></div><div class="tools" aria-label="图表缩放"><button type="button" data-zoom="out" aria-label="缩小架构图">－</button><button type="button" data-zoom="reset">适合宽度</button><button type="button" data-zoom="in" aria-label="放大架构图">＋</button></div></div>
+<div class="appendix-head"><h2>设计细节与验证记录</h2><button type="button" id="toggle-sections" hidden>全部展开</button></div>
+<details class="appendix" id="example" data-node-id="architecture/example">__EXAMPLE__</details>
+<details class="appendix" id="implementation" data-node-id="architecture/implementation">__OWNERS__</details>
+<details class="appendix" id="next" data-node-id="architecture/phases"><summary>__LABEL_NEXT__</summary>
+<div class="phases">__PHASES__</div><div class="phases">__BENCHMARKS__</div></details>
+<details class="appendix" id="privacy" data-node-id="architecture/privacy"><summary>__LABEL_PRIVACY__</summary>
+<div class="boundary-grid">__BOUNDARIES__</div>
+<section data-node-id="architecture/deployments"><h3 id="deployments">__LABEL_DEPLOYMENTS__</h3><div class="routes">__ROUTES__</div>
+<aside class="software-scope"><h3>共享 Spark 可以承担哪些计算？</h3><p>__DEPLOYMENT_SCOPE__</p></aside></section></details>
+<details class="appendix" id="architecture" data-node-id="architecture/diagram"><summary>__LABEL_ARCHITECTURE__ <small>__GRAPH_COUNTS__</small></summary>
+<div class="section-head"><div><p>“本地”指用户授权的执行环境，可在自有设备或已通过证明的托管实例内。点选模块查看权限与接口。<span class="mobile-hint">图可横向滑动，详情显示在图下方。</span></p></div><div class="tools" aria-label="图表缩放"><button type="button" data-zoom="out" aria-label="缩小架构图">－</button><button type="button" data-zoom="reset">适合宽度</button><button type="button" data-zoom="in" aria-label="放大架构图">＋</button></div></div>
 <div id="components" class="module-index" aria-label="选择架构模块">__MODULE_INDEX__</div>
-<figure class="architecture-view"><div class="canvas-layout"><div class="graph-box"><div class="diagram" id="diagram" aria-label="本地决策模型训练架构，点击模块可查看详情">__DIAGRAM__</div><div class="graph-legend"><span><i></i>处理、控制与结果检查</span><span><i class="private"></i>用户侧私有数据、推理与密钥</span></div></div><aside id="interfaces" class="inspector" aria-label="当前模块详情"><div class="inspector-label">模块说明</div><label class="module-picker">切换模块<select id="module-picker">__MODULE_OPTIONS__</select></label><div id="module-details">__MODULE_PANELS__</div></aside></div><figcaption class="caption">用户在执行环境之外控制密钥。M11 可直接将候选计划交给 M13。只有请求外部协助或发送获准的教学摘要时才经过 M12。</figcaption></figure></section>
+<figure class="architecture-view"><div class="canvas-layout"><div class="graph-box"><div class="diagram" id="diagram" aria-label="本地决策模型训练架构，点击模块可查看详情">__DIAGRAM__</div><div class="graph-legend"><span><i></i>处理、控制与结果检查</span><span><i class="private"></i>用户侧私有数据、推理与密钥</span></div></div><aside id="interfaces" class="inspector" aria-label="当前模块详情"><div class="inspector-label">模块说明</div><label class="module-picker">切换模块<select id="module-picker">__MODULE_OPTIONS__</select></label><div id="module-details">__MODULE_PANELS__</div></aside></div></figure></details>
+<details class="appendix" id="evidence" data-node-id="architecture/evidence">__EVIDENCE__</details>
 <footer>__TITLE__ · v__VERSION__ · __UPDATED__</footer>
 </main><script>
 (function(){
@@ -59,25 +117,61 @@
   const nodes=Array.from(root.querySelectorAll('.diagram [data-module]'));
   const index=Array.from(root.querySelectorAll('.module-index [data-select-module]'));
   const known=new Set(panels.map(p=>p.dataset.modulePanel));
+  const graph=document.getElementById('architecture');
+  const foldouts=Array.from(root.querySelectorAll('details.appendix,.metric details'));
+  const toggle=document.getElementById('toggle-sections');
+  const motion=matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth';
+  function syncToggle(){
+    toggle.textContent=foldouts.every(section=>section.open)?'全部收起':'全部展开';
+  }
+  toggle.hidden=false;
+  toggle.addEventListener('click',()=>{
+    const expand=!foldouts.every(section=>section.open);
+    foldouts.forEach(section=>section.open=expand);
+    syncToggle();
+  });
+  foldouts.forEach(section=>section.addEventListener('toggle',syncToggle));
+  function followFragment(){
+    if(!location.hash)return;
+    const target=document.getElementById(location.hash.slice(1));
+    if(!target||!root.contains(target))return;
+    for(let element=target;element!==root;element=element.parentElement){
+      if(element.tagName==='DETAILS')element.open=true;
+    }
+    const panel=target.closest('[data-module-panel]');
+    if(panel)select(panel.dataset.modulePanel,false);
+    requestAnimationFrame(()=>target.scrollIntoView({behavior:'instant',block:'start'}));
+  }
+  window.addEventListener('hashchange',followFragment);
+  let savedState;
+  window.addEventListener('beforeprint',()=>{
+    if(savedState)return;
+    savedState=Array.from(root.querySelectorAll('details')).map(item=>[item,item.open]);
+    savedState.forEach(([item])=>item.open=true);
+  });
+  window.addEventListener('afterprint',()=>{
+    if(savedState)savedState.forEach(([item,open])=>item.open=open);
+    savedState=null;
+  });
   function select(id,scroll){
     if(!known.has(id))return;
+    if(scroll)graph.open=true;
     panels.forEach(p=>p.hidden=p.dataset.modulePanel!==id);
     document.getElementById('module-picker').value=id;
     nodes.forEach(n=>{const active=n.dataset.module===id;n.classList.toggle('is-selected',active);n.setAttribute('aria-pressed',String(active));});
     index.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.selectModule===id)));
-    if(scroll&&matchMedia('(max-width:1100px)').matches)document.getElementById('interfaces').scrollIntoView({behavior:'smooth',block:'start'});
+    if(scroll&&matchMedia('(max-width:1100px)').matches)document.getElementById('interfaces').scrollIntoView({behavior:motion,block:'start'});
   }
   let zoom=1;
   window.addEventListener('change',function(e){if(e.target.id==='module-picker')select(e.target.value,false);},true);
   window.addEventListener('click',function(e){
     const control=e.target.closest('[data-select-module],.diagram [data-module]');
-    if(control&&root.contains(control)){e.preventDefault();e.stopImmediatePropagation();select(control.dataset.selectModule||control.dataset.module,true);if(control.closest('.boundary,.phase')&&!matchMedia('(max-width:1100px)').matches)document.getElementById('interfaces').scrollIntoView({behavior:'smooth',block:'start'});return;}
+    if(control&&root.contains(control)){e.preventDefault();e.stopImmediatePropagation();select(control.dataset.selectModule||control.dataset.module,true);if(control.closest('.boundary,.phase')&&!matchMedia('(max-width:1100px)').matches)document.getElementById('interfaces').scrollIntoView({behavior:motion,block:'start'});return;}
     const button=e.target.closest('[data-zoom]');
     if(button&&root.contains(button)){e.preventDefault();e.stopImmediatePropagation();zoom=button.dataset.zoom==='reset'?1:Math.max(1,Math.min(2.2,zoom+(button.dataset.zoom==='in'?.2:-.2)));document.querySelector('.diagram svg').style.width=(zoom*100)+'%';return;}
-    const anchor=e.target.closest('a[href^="#"]');
-    if(anchor&&root.contains(anchor)){const target=document.getElementById(anchor.getAttribute('href').slice(1));if(target){e.preventDefault();e.stopImmediatePropagation();target.scrollIntoView({behavior:'smooth',block:'start'});}}
   },true);
   window.addEventListener('keydown',function(e){const node=e.target.closest('.diagram [data-module]');if(node&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.stopImmediatePropagation();select(node.dataset.module,true);}},true);
   select('__INITIAL_MODULE__',false);
+  followFragment();
 })();
 </script></body></html>
